@@ -1,5 +1,35 @@
 # api-santa-rita-salud
 
+## Desenvolvimento com Docker Compose
+
+```bash
+docker compose up -d --build
+```
+
+Acompanhar os logs da aplicação:
+
+```bash
+docker compose logs -f app
+```
+
+Rodar os testes no container em execução:
+
+```bash
+docker compose exec app npm test
+```
+
+Instalar um pacote:
+
+```bash
+docker compose run --rm app npm install <pacote>
+```
+
+Abrir um shell no container em execução:
+
+```bash
+docker compose exec app sh
+```
+
 ## Testes em container descartável (Docker)
 
 ### Windows (PowerShell)

@@ -1,0 +1,14 @@
+name: api-santa-rita-salud
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    # No Windows (Docker Desktop), volumes NTFS montam como root (0:0).
+    # No Linux/macOS, passe UID=$(id -u) GID=$(id -g) para usar seu usuário.
+    user: "${UID:-0}:${GID:-0}"
+    volumes:
+      - .:/app
+    ports:
+      - '3000:3000'

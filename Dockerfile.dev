@@ -1,0 +1,15 @@
+# Imagem de desenvolvimento: só o necessário para roda Node, Git e Prisma
+FROM node:26-alpine
+
+# apk é um gerenciador de pacotes do alpine, --no-cache limpa o cache do gerenciador de pacote e openssl é uma biblioteca que o prisma utiliza
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+RUN chown node:node /app
+
+# O usuário node (uid 1000) já existe na imagem oficial.
+USER node
+
+EXPOSE 3000
+CMD ["npm", "run", "start:dev"]
