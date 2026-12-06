@@ -38,9 +38,30 @@ docker compose exec app sh
 docker run --rm -e HOME=/tmp -v "${PWD}:/app" -w /app node:26-alpine npm test
 ```
 
-### Linux / macOS
+## Validar workflow do GitHub Actions (actionlint)
+
+### Windows (PowerShell)
+
+```powershell
+docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest .github/workflows/ci.yml
+```
+
+### Windows (Git Bash)
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD":/app -w /app node:26-alpine npm test
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest .github/workflows/ci.yml
+```
+
+## Acompanhar execuções do GitHub Actions (GitHub CLI)
+
+Ver a última execução do workflow:
+
+```bash
+gh run list --limit 1
+```
+
+Acompanhar uma execução em tempo real:
+
+```bash
+gh run watch
 ```
