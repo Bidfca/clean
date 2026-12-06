@@ -1,231 +1,494 @@
 # Regras de negócio do marketplace
 
+## Atores e papéis
+
+| Ator ou papel     | Responsabilidade                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Visitante         | Pessoa que acessa o marketplace e pode iniciar um cadastro ou enviar uma mensagem de contato.                |
+| Cliente           | Pessoa que utiliza o marketplace para comprar, acessar sua conta ou avaliar produtos.                        |
+| Administrador     | Usuário do painel com permissões administrativas e de venda.                                                 |
+| Vendedor          | Usuário do painel que consulta o catálogo e registra vendas assistidas.                                      |
+| Operador          | Termo coletivo para administrador e vendedor quando uma regra se aplica aos dois perfis.                     |
+| Comprador         | Pessoa em cujo nome o pedido é registrado. Em uma venda assistida, o operador informa os dados do comprador. |
+| Retirante         | Pessoa indicada para retirar o pedido. Pode ser o comprador ou um terceiro.                                  |
+| PyxPay            | Provedor externo que processa cobranças Pix e cartão e comunica situações do pagamento.                      |
+| Robô de impressão | Serviço que consome a fila da farmácia e confirma a impressão.                                               |
+| SIFEN             | Sistema externo de faturamento eletrônico do Paraguai.                                                       |
+
 ## Acesso e equipe
 
-RN01: A senha do usuário do painel deve conter no mínimo 8 caracteres.
+RN01: A senha do painel exige pelo menos oito caracteres.
 
-RN02: Administradores e vendedores acessam o painel com e-mail e senha. A confirmação de e-mail é dispensada nesse canal.
+RN02: Com as demais condições de acesso satisfeitas, o operador se autentica no painel com e-mail e senha válidos.
 
-RN03: Somente usuários ativos podem acessar o painel.
+RN03: O operador pode se autenticar no painel com o e-mail ainda não confirmado.
 
-RN04: O sistema deve registrar o último acesso bem-sucedido de cada usuário do painel.
+RN04: O painel recusa o acesso do operador inativo.
 
-RN05: Somente administradores podem cadastrar usuários do painel.
+RN05: Após autenticação bem-sucedida, o sistema registra o instante do login como último acesso do operador.
 
-RN06: O cadastro de um usuário do painel exige nome completo, e-mail, senha, perfil, percentual de comissão e situação.
+RN06: Somente o administrador pode cadastrar um operador.
 
-RN07: Os perfis do painel são administrador e vendedor. As situações da conta são ativa e inativa.
+RN07: O cadastro de operador exige nome completo.
 
-RN08: O cliente pode criar uma conta no marketplace com confirmação de e-mail, fazer login e redefinir a senha.
+RN08: O cadastro de operador exige e-mail.
+
+RN09: O cadastro de operador exige senha.
+
+RN10: O cadastro de operador exige perfil.
+
+RN11: O cadastro de operador exige percentual de comissão.
+
+RN12: O cadastro de operador exige situação da conta.
+
+RN13: O perfil do operador deve ser administrador ou vendedor.
+
+RN14: A situação do operador deve ser ativa ou inativa.
+
+RN15: O visitante pode criar uma conta de cliente no marketplace.
+
+RN16: O cadastro de uma conta de cliente exige confirmação de e-mail.
+
+RN17: O cliente cadastrado pode fazer login no marketplace.
+
+RN18: O cliente cadastrado pode redefinir a própria senha.
 
 ## Produtos e catálogo
 
-RN09: Somente administradores podem criar produtos, editar qualquer campo cadastral e excluir produtos definitivamente.
+RN19: Somente o administrador pode criar um produto.
 
-RN10: O cadastro de um produto exige nome, preço e categoria de imposto. Para um produto simples, exige também a quantidade em estoque.
+RN20: Somente o administrador pode editar qualquer campo cadastral de um produto.
 
-RN11: O imposto de cada produto deve ser IVA de 10%, IVA de 5% ou isento.
+RN21: Somente o administrador pode excluir definitivamente um produto.
 
-RN12: Imagem e SKU são opcionais.
+RN22: O cadastro de produto exige nome.
 
-RN13: O produto pode estar ativo ou inativo. O padrão no cadastro é ativo.
+RN23: O cadastro de produto exige preço.
 
-RN14: O produto pode ser público ou interno. O padrão no cadastro é público.
+RN24: O cadastro de produto exige categoria de imposto.
 
-RN15: A categoria do produto é opcional. Um produto pode ser cadastrado sem categoria ou associado a uma ou mais categorias, como marca, princípio ativo e tipo de produto.
+RN25: O cadastro de um produto simples exige a quantidade em estoque.
 
-RN16: O marketplace exibe apenas produtos ativos e públicos.
+RN26: A categoria de imposto deve ser IVA de 10%, IVA de 5% ou isento.
 
-RN17: O vendedor pode consultar produtos ativos, públicos ou internos. Sua listagem exibe somente nome, preço e quantidade em estoque e permite busca por nome.
+RN27: O cadastro de produto aceita a ausência de imagem.
 
-RN18: A listagem do administrador exibe imagem, SKU, nome, preço, estoque, imposto, situação, classificação público/interno e categorias cadastradas. Permite filtrar por nome e SKU.
+RN28: O cadastro de produto aceita a ausência de SKU.
 
-RN19: Produtos inativos ficam visíveis exclusivamente na listagem do administrador, que pode reativá-los.
+RN29: A situação do produto deve ser ativa ou inativa.
 
-RN20: No marketplace, o cliente pode buscar por termo, filtrar por categoria e ordenar por preço, mais vendidos ou classificação.
+RN30: Um produto cadastrado sem situação explícita começa ativo.
+
+RN31: A visibilidade do produto deve ser pública ou interna.
+
+RN32: Um produto cadastrado sem visibilidade explícita começa público.
+
+RN33: O produto pode ser cadastrado sem categoria.
+
+RN34: O mesmo produto pode pertencer simultaneamente a várias categorias, inclusive de marca, princípio ativo e tipo.
+
+RN35: O catálogo do marketplace inclui um produto somente se ele estiver ativo e for público.
+
+RN36: A listagem do vendedor inclui os produtos ativos independentemente de serem públicos ou internos.
+
+RN37: Para o vendedor, a consulta de produtos retorna somente nome, preço e estoque.
+
+RN38: O vendedor pode filtrar produtos por nome.
+
+RN39: Para o administrador, cada resultado da consulta de produtos contém imagem, SKU, nome, preço, estoque, imposto, situação, visibilidade e categorias.
+
+RN40: O administrador pode filtrar produtos por nome.
+
+RN41: O administrador pode filtrar produtos por SKU.
+
+RN42: Produtos inativos aparecem exclusivamente na listagem administrativa.
+
+RN43: O administrador pode reativar um produto inativo.
+
+RN44: Na consulta ao catálogo do marketplace, o cliente pode buscar por termo.
+
+RN45: Na consulta ao catálogo do marketplace, o cliente pode filtrar por categoria.
+
+RN46: Na consulta ao catálogo do marketplace, o cliente pode ordenar por preço.
+
+RN47: Na consulta ao catálogo do marketplace, o cliente pode ordenar pelos mais vendidos.
+
+RN48: Na consulta ao catálogo do marketplace, o cliente pode ordenar por classificação.
 
 ## Bundles e estoque
 
-RN21: Um bundle tem cadastro próprio e é vendido como um único produto, com quantidades definidas de cada componente.
+RN49: O bundle tem cadastro próprio no catálogo.
 
-RN22: O estoque do bundle é calculado automaticamente. Para cada componente, divide-se o saldo disponível pela quantidade necessária para montar um bundle. O menor resultado, arredondado para baixo, é a quantidade de bundles disponíveis.
+RN50: O cliente compra o bundle como um único produto.
 
-RN23: O estoque do bundle não admite lançamento manual de saldo próprio. Uma alteração no saldo de qualquer componente deve se refletir na disponibilidade do bundle.
+RN51: A composição do bundle especifica a quantidade necessária de cada componente.
 
-RN24: A baixa de estoque ocorre quando o pedido passa para pago, inclusive na venda balcão e na aprovação tardia.
+RN52: A quantidade disponível de bundles é o menor quociente inteiro entre o saldo disponível de cada componente e sua quantidade exigida por bundle.
 
-RN25: Na venda de produto simples, a baixa corresponde à quantidade vendida. Na venda de bundle, a baixa ocorre exclusivamente nos componentes, multiplicando a quantidade de cada componente pela quantidade de bundles vendidos.
+RN53: O sistema recusa o lançamento manual de saldo próprio para um bundle.
 
-RN26: Se pagamentos concorrentes ou tardios excederem o estoque disponível no catálogo, a loja atende os pedidos com o estoque de reserva. Essa situação não cancela o pedido.
+RN54: Uma consulta à disponibilidade do bundle deve refletir o saldo atual de seus componentes.
 
-RN27: O estorno integral confirmado deve repor, uma única vez, as quantidades efetivamente baixadas na venda original. Para bundles, a reposição usa os componentes e as quantidades registrados na venda.
+RN55: A primeira transição do pedido para pago gera a baixa de estoque, qualquer que seja a origem da confirmação.
 
-RN28: Um pagamento aguardando estorno ainda não gera reposição de estoque.
+RN56: Para um produto simples, a quantidade baixada é a quantidade vendida.
 
-## Clientes, pedidos e retirada indicada na compra
+RN57: Para um bundle, a baixa incide exclusivamente nos componentes.
 
-RN29: Somente o administrador pode listar os clientes no painel e bloquear um CPF.
+RN58: A baixa de cada componente corresponde à sua quantidade por bundle multiplicada pelo número de bundles vendidos.
 
-RN30: O bloqueio do CPF do comprador impede a compra direta e a criação de pedido no painel, inclusive por administrador.
+RN59: Quando o saldo do catálogo é insuficiente para um pedido pago, a loja atende a venda com estoque de reserva.
 
-RN31: Na compra direta, o cliente escolhe os produtos e conclui o pedido no marketplace sem participação de um operador.
+RN60: A insuficiência de estoque causada por pagamentos concorrentes ou tardios não cancela o pedido pago.
 
-RN32: Na venda assistida, o administrador ou vendedor seleciona os produtos pelo ID. Produtos sem SKU também podem ser selecionados.
+RN61: O estorno integral confirmado repõe as quantidades da baixa original.
 
-RN33: A compra direta exige nome, CPF e telefone do comprador. A venda assistida exige nome completo, CPF e telefone WhatsApp do comprador.
+RN62: No estorno de bundle, a reposição usa a composição registrada na venda.
 
-RN34: O e-mail do pedido é opcional nos dois canais.
+RN63: Uma segunda confirmação do mesmo estorno não repete a reposição.
 
-RN35: O comprador deve indicar se a retirada será feita por ele ou por um terceiro. Na retirada pelo comprador, usam-se os dados informados no pedido.
+RN64: Enquanto o pagamento aguarda estorno, a reposição de estoque permanece pendente.
 
-RN36: Na compra direta com retirada por terceiro, o nome e o CPF do retirante são obrigatórios.
+## Clientes e pedidos
 
-RN37: Na venda assistida com retirada por terceiro, o nome completo do retirante é obrigatório e seu CPF é opcional.
+RN65: Somente o administrador pode listar clientes no painel.
 
-RN38: Todo pedido começa em aberto.
+RN66: Somente o administrador pode bloquear o CPF de um cliente.
 
-RN39: O pedido deve preservar um snapshot dos dados da compra, incluindo comprador, retirante, itens, quantidades, preços, descontos, totais e condições fiscais. Para bundles, o snapshot inclui os componentes e suas quantidades.
+RN67: O marketplace recusa a compra direta com CPF do comprador bloqueado.
 
-RN40: Alterar ou excluir um produto depois da venda deve preservar os dados originais usados na consulta, na reimpressão e no faturamento do pedido.
+RN68: O painel recusa o pedido com CPF do comprador bloqueado para qualquer operador.
 
-## Modalidades de venda e instruções ao cliente
+RN69: O cliente pode escolher os produtos da compra direta.
 
-RN41: No marketplace, o cliente pode pagar por Pix ou cartão de crédito pela PyxPay.
+RN70: O cliente pode concluir a compra direta sem operador.
 
-RN42: No painel, vendedores e administradores podem registrar vendas por Pix ou cartão. A venda balcão é exclusiva do administrador.
+RN71: O operador seleciona o produto da venda assistida pelo ID.
 
-RN43: No Pix da compra direta, o marketplace exibe o QR Code e o código Pix copia e cola.
+RN72: A venda assistida aceita um produto sem SKU.
 
-RN44: No cartão da compra direta, o cliente é direcionado ao checkout hospedado da PyxPay para informar os dados do cartão.
+RN73: No marketplace, a criação do pedido exige nome do comprador.
 
-RN45: Na venda assistida, o painel disponibiliza uma mensagem copiável que identifica pedido, comprador e retirante e informa CPF do comprador, itens, quantidades, preços, subtotal e total.
+RN74: No marketplace, a criação do pedido exige CPF do comprador.
 
-RN46: Na venda assistida por Pix, a mensagem para envio pelo WhatsApp inclui telefone do cliente, código Pix copia e cola e prazo para pagamento.
+RN75: No marketplace, a criação do pedido exige telefone do comprador.
 
-RN47: Na venda assistida por cartão, a mensagem para envio pelo WhatsApp inclui o link do checkout hospedado e o prazo para pagamento.
+RN76: Na venda assistida, a criação do pedido exige nome completo do comprador.
 
-RN48: Na venda balcão, a mensagem identifica a modalidade e informa telefone do cliente e total a pagar.
+RN77: Na venda assistida, a criação do pedido exige CPF do comprador.
 
-RN49: No painel, a cobrança Pix vence em 10 minutos e a cobrança por cartão vence em 30 minutos.
+RN78: Na venda assistida, a criação do pedido exige telefone WhatsApp do comprador.
 
-RN50: Na venda balcão, a confirmação do pagamento é manual. No Pix e no cartão, o reconhecimento ocorre pela confirmação da PyxPay.
+RN79: O pedido aceita a ausência de e-mail do comprador em ambos os canais.
+
+RN80: O pedido exige a indicação de retirada pelo comprador ou por terceiro.
+
+RN81: Na retirada pelo comprador, o pedido usa os dados do próprio comprador.
+
+RN82: Na compra direta com retirada por terceiro, o pedido exige nome do retirante.
+
+RN83: Na compra direta com retirada por terceiro, o pedido exige CPF do retirante.
+
+RN84: Na venda assistida com retirada por terceiro, o pedido exige o nome completo do retirante.
+
+RN85: Na venda assistida, o pedido aceita um retirante terceiro sem CPF.
+
+RN86: O estado inicial do pedido é em aberto.
+
+RN87: O pedido registra os dados do comprador e do retirante vigentes na compra.
+
+RN88: Cada item do pedido registra os dados comerciais da venda, incluindo identificação, quantidade, preço e descontos.
+
+RN89: O pedido registra os totais acordados na compra.
+
+RN90: O item preserva as condições fiscais da venda.
+
+RN91: O item vendido como bundle registra os componentes e as quantidades da composição vendida.
+
+RN92: Após edição ou exclusão do produto, a consulta do pedido deve usar os dados originais da venda.
+
+RN93: Após edição ou exclusão do produto, a reimpressão do pedido deve usar os dados originais da venda.
+
+RN94: Após edição ou exclusão do produto, o faturamento do pedido deve usar os dados originais da venda.
+
+## Modalidades de venda e mensagens
+
+RN95: O cliente pode pagar a compra direta por Pix pela PyxPay.
+
+RN96: O cliente pode pagar a compra direta por cartão de crédito pela PyxPay.
+
+RN97: O operador pode registrar venda por Pix no painel.
+
+RN98: O operador pode registrar venda por cartão no painel.
+
+RN99: Somente o administrador pode registrar venda balcão.
+
+RN100: O marketplace disponibiliza o QR Code da cobrança Pix.
+
+RN101: O marketplace disponibiliza o código Pix copia e cola.
+
+RN102: Na compra direta por cartão, o marketplace encaminha o cliente ao checkout hospedado da PyxPay.
+
+RN103: O painel disponibiliza ao operador uma mensagem copiável da venda assistida.
+
+RN104: O conteúdo comum da mensagem identifica pedido, comprador, CPF do comprador e retirante.
+
+RN105: O resumo financeiro da mensagem apresenta itens com quantidades e preços, subtotal e total.
+
+RN106: A mensagem da venda assistida por Pix para envio pelo WhatsApp inclui o telefone do cliente.
+
+RN107: A mensagem da venda assistida por Pix para envio pelo WhatsApp inclui o código Pix copia e cola.
+
+RN108: A mensagem da venda assistida por Pix para envio pelo WhatsApp inclui o prazo de pagamento.
+
+RN109: A mensagem da venda assistida por cartão para envio pelo WhatsApp inclui o link do checkout hospedado.
+
+RN110: A mensagem da venda assistida por cartão para envio pelo WhatsApp inclui o prazo de pagamento.
+
+RN111: A mensagem da venda balcão informa a modalidade balcão.
+
+RN112: A mensagem da venda balcão informa o telefone do cliente.
+
+RN113: A mensagem da venda balcão informa o total a pagar.
+
+RN114: A cobrança Pix gerada no painel vence em dez minutos.
+
+RN115: A cobrança por cartão gerada no painel vence em trinta minutos.
+
+RN116: A venda balcão admite confirmação manual do pagamento.
+
+RN117: Na venda por Pix ou cartão, a confirmação de pagamento vem da PyxPay.
 
 ## Cupons, descontos e promoções
 
-RN51: Somente administradores podem gerenciar promoções e criar, listar, editar e excluir cupons.
+RN118: Somente o administrador pode gerenciar promoções.
 
-RN52: O administrador pode escolher o código do cupom ou usar um código gerado aleatoriamente.
+RN119: Somente o administrador pode criar cupons.
 
-RN53: O administrador pode definir o limite de usos e as datas de início e fim do cupom.
+RN120: Somente o administrador pode listar cupons no painel.
 
-RN54: O cliente no marketplace e o vendedor ou administrador no painel podem aplicar um cupom válido antes de gerar a cobrança.
+RN121: Somente o administrador pode editar cupons.
 
-RN55: Ao aplicar o cupom, o sistema deve verificar a vigência, o limite de usos já contabilizados e as condições da oferta.
+RN122: Somente o administrador pode excluir cupons.
 
-RN56: O cupom pode conceder desconto de valor fixo no carrinho.
+RN123: O administrador pode definir o código do cupom.
 
-RN57: Uma oferta pode condicionar o preço de um produto à quantidade comprada de outro produto.
+RN124: O administrador pode solicitar um código aleatório para o cupom.
 
-RN58: Uma oferta por múltiplos de quantidade concede o desconto para cada grupo completo. Se a oferta dá R$ 10 a cada três unidades, seis unidades dão R$ 20.
+RN125: O administrador pode definir o limite de usos do cupom.
 
-RN59: Uma promoção pode aplicar preço programado durante um período, independentemente de cupom. O marketplace deve registrar e exibir os preços anterior e promocional.
+RN126: O administrador pode definir a data inicial do cupom.
 
-RN60: Cupons não concedem desconto sobre itens em promoção.
+RN127: O administrador pode definir a data final do cupom.
 
-RN61: Somente o administrador pode conceder desconto manual em reais, inclusive sobre o preço promocional. Para um mesmo item fora de promoção, cupom e desconto manual são mutuamente exclusivos.
+RN128: O cliente pode aplicar cupom válido antes da cobrança no marketplace.
 
-RN62: O desconto validado integra o total da cobrança. O uso do cupom é contabilizado uma vez por pedido, quando o pagamento é reconhecido.
+RN129: O operador pode aplicar cupom válido antes da cobrança no painel.
 
-RN63: Pedidos concorrentes que obtiveram o desconto enquanto o cupom estava disponível mantêm o benefício. Se seis desses pedidos forem pagos para um limite de três, os seis usos devem ser registrados.
+RN130: Um cupom fora da vigência é inelegível para nova aplicação.
 
-## Pagamento e transições do pedido
+RN131: Um cupom cujo limite de usos contabilizados foi atingido é inelegível para nova aplicação.
 
-RN64: Pedido, pagamento e fatura devem ter estados independentes.
+RN132: Um carrinho que não atende às condições da oferta é inelegível para o cupom correspondente.
 
-RN65: Os estados do pedido são em aberto, pago, impresso, cancelado, entregue e não retirado.
+RN133: Um cupom de valor fixo reduz o total do carrinho pelo desconto aplicável.
 
-RN66: Uma cobrança que vence sem confirmação de pagamento cancela automaticamente o pedido em aberto.
+RN134: Uma oferta condicionada aplica o preço especial de um produto quando a compra do outro produto atinge a quantidade exigida.
 
-RN67: A PyxPay classifica como PAGO os códigos 2 PAGO, 18 FINALIZADO, 19 CONFIRMADO, 16 TRANSFERIDO e 6 AUTORIZADO. Qualquer um deles reconhece o pagamento da venda.
+RN135: O desconto por múltiplos corresponde ao desconto unitário da oferta multiplicado pelo número de grupos completos adquiridos.
 
-RN68: A PyxPay classifica como CANCELADO os códigos 4 CANCELADO, 10 RECUSADO, 20 REJEITADO, 8 ESTORNADO, 9 AGUARDANDO_ESTORNO, 11 DEVOLVIDO e 14 SUSPENSO. O motivo específico deve ser preservado.
+RN136: Uma promoção programada aplica automaticamente o preço promocional durante sua vigência.
 
-RN69: A PyxPay classifica como EM PROCESSO os códigos 5 EM_PROCESSO, 15 EM_DISPUTA, 7 AGUARDANDO_PAGAMENTO, 12 ANALISE, 13 REVISAO_PAGAMENTO e 17 NAO_PAGO. Esses códigos, por si só, não confirmam a venda nem liberam impressão.
+RN137: A promoção preserva o preço anterior do produto.
 
-RN70: Cancelamento, recusa ou rejeição da cobrança enquanto o pedido está em aberto cancelam o pedido. Esses avisos não desfazem uma entrega já registrada.
+RN138: Durante a promoção, o marketplace exibe o preço anterior e o promocional.
 
-RN71: A confirmação de pagamento transforma um pedido em aberto em pago. Se a confirmação chegar depois do cancelamento, o mesmo pedido passa de cancelado para pago.
+RN139: Itens em promoção são inelegíveis para desconto por cupom.
 
-RN72: O primeiro reconhecimento do pagamento gera baixa de estoque, solicitação de impressão e, quando aplicáveis, emissão fiscal, comissão e contabilização do cupom.
+RN140: Somente o administrador pode conceder desconto manual em reais.
 
-RN73: Confirmações repetidas da mesma venda, inclusive com códigos diferentes do grupo PAGO, devem produzir cada efeito comercial uma única vez.
+RN141: Um item em promoção aceita desconto manual do administrador.
 
-RN74: O estorno confirmado registra a situação financeira do pagamento e preserva o histórico de atendimento e de eventual entrega.
+RN142: Em um mesmo item fora de promoção, cupom e desconto manual são mutuamente exclusivos.
 
-RN75: Somente o administrador pode consultar no painel todas as transações da PyxPay, com identificador do pagamento, status, valor, modalidade e data.
+RN143: O valor da cobrança incorpora o desconto validado.
 
-## Impressão, retirada e notificações
+RN144: O uso do cupom é contabilizado quando o pedido é pago.
 
-RN76: Todo pedido pago entra automaticamente na fila de impressão da farmácia, inclusive a venda balcão.
+RN145: Pedidos concorrentes mantêm o desconto obtido enquanto o cupom estava disponível.
 
-RN77: O comprovante deve ser impresso em duas vias, uma para o cliente e outra para a farmácia. Ambas contêm o QR Code para registrar a retirada.
+RN146: O contador inclui cada pedido pago com o cupom, mesmo que o total ultrapasse o limite por concorrência.
 
-RN78: O pedido passa para impresso quando a impressão é confirmada. A partir dessa confirmação, o cliente tem dez dias para retirá-lo.
+## Pagamentos e ciclo do pedido
 
-RN79: Ao terminar o prazo de dez dias sem retirada, o pedido passa para não retirado.
+RN147: O estado financeiro do pagamento é mantido separadamente do estado de atendimento do pedido.
 
-RN80: A leitura do QR Code registra a retirada e muda o pedido para entregue, inclusive após o prazo de dez dias.
+RN148: A situação fiscal da fatura é mantida separadamente do estado do pedido e do pagamento.
 
-RN81: Quando o pedido contém e-mail, cada mudança de status do pedido gera um aviso automático ao cliente, com a identificação do pedido e o novo status. Isso inclui cancelamento, pagamento tardio, prazo de retirada vencido e entrega posterior.
+RN149: O estado do pedido deve ser em aberto, pago, impresso, cancelado, entregue ou não retirado.
 
-## Comissão
+RN150: Ao vencer a cobrança sem confirmação de pagamento, o pedido em aberto passa automaticamente para cancelado.
 
-RN82: O vendedor ou administrador que registra uma venda no painel ganha o direito à comissão quando o pedido é pago.
+RN151: O adaptador classifica no grupo PAGO os códigos 2 PAGO, 18 FINALIZADO, 19 CONFIRMADO, 16 TRANSFERIDO e 6 AUTORIZADO.
 
-RN83: A comissão é calculada aplicando o percentual cadastrado para o operador sobre o valor efetivamente recebido após descontos. Uma venda de R$ 80 a 10% gera R$ 8.
+RN152: Um código do grupo PAGO reconhece o pagamento da venda.
 
-RN84: A compra direta pelo cliente no marketplace não gera comissão.
+RN153: O adaptador classifica no grupo CANCELADO os códigos 4 CANCELADO, 10 RECUSADO, 20 REJEITADO, 8 ESTORNADO, 9 AGUARDANDO_ESTORNO, 11 DEVOLVIDO e 14 SUSPENSO.
 
-RN85: A comissão gerada fica a pagar até o acerto mensal. O pagamento ao operador e a baixa da comissão no sistema são manuais.
+RN154: Ao registrar uma ocorrência do grupo CANCELADO, o sistema preserva o motivo específico.
 
-RN86: Se o estorno ocorrer antes do acerto, o valor integral da comissão continua devido e entra normalmente no fechamento.
+RN155: O adaptador classifica no grupo EM PROCESSO os códigos 5 EM_PROCESSO, 15 EM_DISPUTA, 7 AGUARDANDO_PAGAMENTO, 12 ANALISE, 13 REVISAO_PAGAMENTO e 17 NAO_PAGO.
 
-RN87: Se o estorno ocorrer depois do acerto, o operador conserva a comissão paga, sem devolução ou desconto em fechamento posterior.
+RN156: Um código do grupo EM PROCESSO não confirma pagamento.
+
+RN157: Um código do grupo EM PROCESSO não libera impressão.
+
+RN158: Um pedido em aberto passa a cancelado ao receber cancelamento, recusa ou rejeição da cobrança.
+
+RN159: Uma notificação de cancelamento, recusa ou rejeição preserva uma entrega já registrada.
+
+RN160: A confirmação do pagamento muda o pedido de em aberto para pago.
+
+RN161: A confirmação tardia do pagamento muda o mesmo pedido de cancelado para pago.
+
+RN162: Novas confirmações da mesma venda, mesmo com outro código do grupo PAGO, não duplicam a baixa de estoque.
+
+RN163: Novas confirmações da mesma venda, mesmo com outro código do grupo PAGO, não duplicam a solicitação inicial de impressão.
+
+RN164: Novas confirmações da mesma venda, mesmo com outro código do grupo PAGO, não duplicam a solicitação de emissão fiscal.
+
+RN165: Novas confirmações da mesma venda, mesmo com outro código do grupo PAGO, não duplicam a comissão.
+
+RN166: Novas confirmações da mesma venda, mesmo com outro código do grupo PAGO, não duplicam o uso do cupom.
+
+RN167: Ao confirmar o estorno, o sistema registra o pagamento como estornado.
+
+RN168: O estorno preserva o histórico de atendimento do pedido, inclusive a entrega já registrada.
+
+RN169: Somente o administrador pode consultar todas as transações da PyxPay no painel.
+
+RN170: Cada transação apresentada contém identificador de pagamento, status, valor, modalidade e data.
+
+## Impressão, retirada e avisos
+
+RN171: O pedido pago entra automaticamente na fila de impressão da farmácia, inclusive na modalidade balcão.
+
+RN172: O comprovante de retirada tem duas vias, uma para o cliente e outra para a farmácia.
+
+RN173: Cada via do comprovante contém o QR Code de retirada.
+
+RN174: A confirmação da impressão muda o pedido para impresso.
+
+RN175: O prazo de retirada é de dez dias contados da confirmação da impressão.
+
+RN176: O pedido impresso passa para não retirado ao completar dez dias sem retirada.
+
+RN177: A leitura do QR Code de um pedido impresso registra sua entrega.
+
+RN178: A leitura do QR Code de um pedido não retirado registra sua entrega mesmo após o prazo.
+
+RN179: Cada mudança de status do pedido gera um aviso ao e-mail informado na compra.
+
+RN180: Sem e-mail no pedido, o sistema dispensa o aviso de mudança de status.
+
+RN181: O aviso de mudança de status identifica o pedido.
+
+RN182: O aviso informa o novo status do pedido.
+
+## Comissões
+
+RN183: O beneficiário da comissão de uma venda assistida é o operador que a registrou.
+
+RN184: O direito à comissão nasce na confirmação do pagamento.
+
+RN185: O valor da comissão corresponde ao percentual cadastrado do operador aplicado ao valor efetivamente recebido após descontos.
+
+RN186: Uma compra direta no marketplace não gera comissão.
+
+RN187: A comissão nasce com situação a pagar.
+
+RN188: O acerto com o operador é mensal.
+
+RN189: O pagamento da comissão ao operador é manual.
+
+RN190: A baixa manual registra a comissão como paga.
+
+RN191: O estorno anterior ao acerto mantém a comissão integral devida no fechamento.
+
+RN192: O estorno posterior ao acerto preserva a comissão paga.
+
+RN193: O estorno posterior ao acerto não gera desconto em fechamento futuro.
 
 ## Faturamento fiscal
 
-RN88: Ao reconhecer o pagamento, o sistema determina a emissão pelo SIFEN a partir da modalidade e da composição do pedido. O produto não tem um campo independente para autorizar ou impedir a emissão.
+RN194: A elegibilidade para emissão automática pelo SIFEN depende da modalidade e da composição do pedido pago.
 
-RN89: A venda balcão dispensa fatura fiscal e gera o comprovante de retirada.
+RN195: A venda balcão dispensa fatura fiscal.
 
-RN90: Qualquer produto interno dispensa a emissão da fatura do pedido inteiro, inclusive quando o pedido também contém produtos públicos.
+RN196: A venda balcão paga gera comprovante de retirada.
 
-RN91: Pedidos pagos por Pix ou cartão compostos apenas por produtos públicos geram fatura automaticamente, tanto no marketplace quanto no painel.
+RN197: A presença de qualquer item interno dispensa a emissão fiscal para o pedido inteiro.
 
-RN92: Quando um pedido faturado contém bundle, a fatura discrimina os componentes vendidos e suas quantidades.
+RN198: Um pedido pago por Pix ou cartão contendo somente produtos públicos gera fatura automaticamente em qualquer canal.
 
-RN93: A emissão de fatura elegível ocorre mesmo quando o comprador não informa e-mail.
+RN199: Na fatura, um bundle é discriminado pelos componentes e respectivas quantidades vendidas.
 
-RN94: Quando o SIFEN emitir a fatura e houver e-mail no pedido, o sistema deve enviá-la automaticamente ao cliente.
+RN200: A ausência de e-mail do comprador permite a emissão de fatura para pedido elegível.
 
-RN95: Somente o administrador pode listar faturas, gerar PDF, emitir nova fatura manualmente, corrigir ou cancelar fatura e consultá-la no e-Kuatia.
+RN201: Após a emissão pelo SIFEN, o sistema envia a fatura ao e-mail informado no pedido.
 
-RN96: A listagem de faturas deve apresentar número da fatura, data do pedido, cliente, CPF, telefone, valor e status fiscal.
+RN202: Na ausência de e-mail no pedido, o sistema dispensa o envio da fatura.
+
+RN203: Somente o administrador pode listar faturas.
+
+RN204: Somente o administrador pode gerar o PDF da fatura.
+
+RN205: Somente o administrador pode emitir nova fatura manualmente.
+
+RN206: Somente o administrador pode corrigir fatura.
+
+RN207: Somente o administrador pode cancelar fatura.
+
+RN208: Somente o administrador pode consultar a fatura no e-Kuatia.
+
+RN209: Cada resultado da listagem fiscal apresenta número da fatura, data do pedido, cliente, CPF, telefone, valor e status fiscal.
 
 ## Avaliações e contato
 
-RN97: Cada cliente pode avaliar o mesmo produto uma única vez, com nota de 1 a 5 e comentário.
+RN210: Cada cliente pode avaliar cada produto uma única vez.
 
-RN98: A publicação de uma avaliação depende da aprovação de um administrador.
+RN211: A nota da avaliação deve estar entre 1 e 5.
 
-RN99: O visitante pode entrar em contato pela página inicial do marketplace, informando nome, e-mail, telefone e mensagem.
+RN212: O cliente pode incluir comentário na avaliação.
 
-RN100: Cada solicitação de contato deve ser registrada e encaminhada ao e-mail de contato da loja.
+RN213: Uma avaliação só pode ser publicada após aprovação do administrador.
 
-RN101: Somente o administrador pode consultar as mensagens de contato no painel.
+RN214: O visitante pode enviar uma solicitação de contato pela página inicial do marketplace.
 
-## Gestão de categorias no painel de vendas
+RN215: A solicitação de contato inclui nome, e-mail, telefone e mensagem.
 
-RN102: A gestão de categorias no painel de vendas é exclusiva do administrador, que pode listar, adicionar, editar e excluir categorias.
+RN216: O sistema registra cada solicitação de contato.
 
-RN103: O administrador pode excluir uma categoria em uso. A exclusão desassocia a categoria de todos os produtos vinculados e preserva os produtos e suas demais categorias. Se for a única categoria de um produto, ele continua cadastrado sem categoria.
+RN217: O sistema encaminha cada solicitação ao e-mail de contato da loja.
+
+RN218: Somente o administrador pode consultar mensagens de contato no painel.
+
+## Administração de categorias
+
+RN219: Somente o administrador pode listar categorias no painel.
+
+RN220: Somente o administrador pode adicionar categorias no painel.
+
+RN221: Somente o administrador pode editar categorias no painel.
+
+RN222: Somente o administrador pode excluir categorias no painel.
+
+RN223: O administrador pode excluir uma categoria em uso.
+
+RN224: A exclusão de categoria remove seus vínculos com todos os produtos.
+
+RN225: Os produtos vinculados continuam cadastrados após a exclusão da categoria.
+
+RN226: A exclusão de uma categoria preserva as demais associações de cada produto.
+
+RN227: O produto permanece válido se a categoria excluída era sua única categoria.
