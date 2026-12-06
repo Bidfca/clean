@@ -65,3 +65,9 @@ Acompanhar uma execução em tempo real:
 ```bash
 gh run watch
 ```
+
+Configurar o repositório (apenas squash merge e apagar branch após merge):
+
+```bash
+gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge
+```
