@@ -26,5 +26,5 @@ jobs:
             ci
             chore
             perf
-        requireScore: false
-        subjectPattern: ^[a-z].+[^.]$
+          requireScore: false
+          subjectPattern: ^[a-z].+[^.]$
