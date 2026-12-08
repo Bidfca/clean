@@ -71,3 +71,76 @@ Configurar o repositório (apenas squash merge e apagar branch após merge):
 ```bash
 gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge
 ```
+
+## Uso do Antigravity neste projeto
+
+O projeto conta com as regras de domínio documentadas em [docs/regras-de-negocio.md](docs/regras-de-negocio.md) (`RN01` a `RN227`) e skills específicas de NestJS em `.agents/skills/`. Você pode combinar menções `@docs/regras-de-negocio.md` com os slash commands do Antigravity conforme o tipo de tarefa:
+
+### Estratégia de modelos
+
+- **Neon:** usado para **planejar** (ex.: `/grill-me`, `/plan`, desenho de arquitetura e modelagem) e **revisar** código, contratos e regras críticas.
+- **Hydrogen:** usado para **executar** a implementação e tarefas do dia a dia, por ter custo menor.
+
+### Referência rápida de comandos
+
+| Comando | Quando usar |
+| --- | --- |
+| `/grill-me` | Alinhar decisões de arquitetura, modelagem de dados, contratos de API e casos de borda por meio de uma entrevista interativa antes de codar. |
+| `/plan` | Gerar um plano estruturado passo a passo antes de implementar módulos com muitas regras acopladas. |
+| `/swarm` / `/teamwork` | Orquestrar múltiplos agentes em paralelo (com workspaces isolados) para desenvolver módulos independentes ou auditar regras simultaneamente. |
+| `/boost` | Ativar raciocínio profundo, múltiplas perspectivas e verificação rigorosa para fluxos críticos (concorrência, idempotência, cálculos financeiros e fiscais). |
+| `/goal` | Executar tarefas longas de ponta a ponta de forma autônoma (implementação + lint + testes unitários e e2e) até atingir 100% do objetivo. |
+| `/learn` | Persistir convenções, correções ou padrões arquiteturais decididos na conversa como regras/skills reutilizáveis do projeto. |
+| `/browser` | Testar interfaces web, documentação OpenAPI/Swagger local ou fluxos de redirecionamento de checkout. |
+| `/compact` | Compactar o histórico da conversa para liberar janela de contexto durante sessões longas. |
+| `/schedule` | Agendar verificações recorrentes ou timers (ex.: auditoria periódica de testes/CI ou cobertura de RNs). |
+
+### Possibilidades práticas aplicadas às Regras de Negócio
+
+#### 1. `/grill-me` — Desenho de domínio, banco e integrações externas
+Ideal para fechar decisões em aberto antes de criar tabelas ou contratos:
+- **Modelagem e imutabilidade do pedido (`RN86`–`RN94`, `RN147`–`RN149`):** definir como separar o estado de atendimento do pedido, o estado financeiro do pagamento e a situação fiscal da fatura, além do snapshot dos itens, impostos e composição de bundles na venda.
+- **Integrações externas (`PyxPay`, `SIFEN` e `Robô de impressão`):** fechar contratos de webhook, fila de impressão com QR Code (`RN171`–`RN178`) e emissão fiscal paraguaia (`RN194`–`RN209`).
+
+```text
+/grill-me Baseado em @docs/regras-de-negocio.md, me entreviste para definirmos o schema do banco de dados para Produtos, Bundles (RN49-RN54) e Pedidos com snapshot imutável (RN87-RN94).
+```
+
+#### 2. `/plan` — Planejamento de módulos com regras densas
+Útil quando os requisitos já estão claros, mas exigem ordem cuidadosa de implementação:
+- **Autenticação, perfis e visibilidade do catálogo (`RN01`–`RN48`):** guardas de acesso para Visitante, Cliente, Vendedor e Administrador, e projeções distintas de produto por perfil (`RN35`–`RN43`).
+- **Motor de promoções, cupons e descontos (`RN118`–`RN146`):** cupons de valor fixo, oferta condicionada e múltiplos, promoções programadas e exclusividade mútua com desconto manual do administrador (`RN139`–`RN142`).
+
+```text
+/plan Planeje a implementação do módulo de cupons, promoções e desconto manual seguindo RN118 a RN146 de @docs/regras-de-negocio.md.
+```
+
+#### 3. `/swarm` — Paralelismo entre módulos ou auditoria completa das RNs
+Permite dividir trabalho independente entre vários agentes ao mesmo tempo:
+- **Desenvolvimento paralelo de domínios desacoplados:** um agente implementa **Administração de Categorias** (`RN219`–`RN227`), outro **Avaliações e Contato** (`RN210`–`RN218`), outro **Comissões** (`RN183`–`RN193`), cada um em seu workspace isolado.
+- **Auditoria de conformidade (`RN01`–`RN227`):** dividir os 11 capítulos de `docs/regras-de-negocio.md` entre agentes revisores para verificar quais regras já possuem implementação e testes e2e correspondentes.
+
+```text
+/swarm Divida agentes em paralelo para implementar com testes: (1) Categorias RN219-RN227, (2) Avaliações e Contato RN210-RN218 e (3) Comissões RN183-RN193 conforme @docs/regras-de-negocio.md.
+```
+
+#### 4. `/boost` — Concorrência, estoque de bundles e idempotência de webhooks
+Recomendado para os trechos onde bugs sutis causam prejuízo financeiro ou inconsistência de saldo:
+- **Idempotência nos webhooks da PyxPay (`RN151`–`RN168`):** garantir que confirmações repetidas ou tardias (transição `cancelado -> pago` na `RN161`) nunca dupliquem baixa de estoque, fila de impressão, emissão no SIFEN, comissão ou uso de cupom (`RN162`–`RN166`).
+- **Estoque de bundles, reserva e estorno (`RN49`–`RN64`) + limite de cupom sob concorrência (`RN144`–`RN146`):** validar transações concorrentes no banco de dados.
+
+```text
+/boost Implemente e verifique sob concorrência o processamento de webhooks da PyxPay e baixa/estorno de estoque de produtos simples e bundles (RN49-RN64 e RN147-RN168 de @docs/regras-de-negocio.md).
+```
+
+#### 5. `/goal` — Entrega autônoma de fatias verticais completas
+Indicado para deixar o agente trabalhando até que código, validações, lint e testes (`unit` + `e2e`) estejam todos verdes:
+- **Fluxo completo de Checkout e Venda Assistida (`RN65`–`RN117`):** bloqueio de CPF, regras de comprador/retirante por canal, prazos de vencimento Pix (10 min) e cartão (30 min), venda balcão restrita ao admin e geração das mensagens copiáveis para WhatsApp (`RN103`–`RN113`).
+- **Elegibilidade e faturamento fiscal SIFEN (`RN194`–`RN209`):** dispensa em venda balcão ou presença de item interno, discriminação de componentes de bundle na fatura e operações administrativas.
+
+```text
+/goal Implemente de ponta a ponta a criação de pedidos para compra direta e venda assistida com geração de mensagens para WhatsApp (RN65-RN117 de @docs/regras-de-negocio.md), incluindo testes unitários e e2e passando.
+```
+
+#### 6. `/learn` — Padronização contínua do time
+Após fechar convenções importantes (ex.: representação monetária sem ponto flutuante, formato padrão de erros HTTP, estrutura de módulos/repositórios ou mocks da PyxPay/SIFEN), use `/learn` para gravar esse padrão nas customizações do projeto e reaproveitá-lo automaticamente nas próximas tarefas.
