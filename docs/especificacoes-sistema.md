@@ -457,14 +457,9 @@ export interface PyxPayNormalizedEvent {
 | `PUT /api/v1/admin/invoices/:id/correct` | Admin | `{ customerName?, customerCpf?, customerEmail?, customerPhone?, customerAddress? }` (somente se `status === 'rejeitada'`; reenvia ao SIFEN) | `200 InvoiceDTO` | RN253, RN261 |
 | `POST /api/v1/admin/invoices/:id/cancel` | Admin | `{ reason }` (envia evento de cancelamento ao SIFEN) | `200 InvoiceDTO` | RN254, RN262 |
 | `GET /api/v1/admin/invoices/:id/pdf` | Admin | — | `200 application/pdf` — **KuDE PDF próprio** gerado pelo sistema (mesmo PDF anexado no e-mail da `RN248`), não o PDF bruto do e-Kuatia. | RN251, RN264, RN265 |
-
-#### Estrutura do KuDE PDF Próprio (`RN264`–`RN265`)
-Gerado a partir do snapshot fiscal da fatura emitida + configuração do emissor:
-- **Cabeçalho (3 colunas):** Logo da farmácia \| *KuDE de Factura electrónica*, Razão Social, Endereço, Cidade, Telefone, Atividade Econômica \| RUC, Timbrado N°, Início de Vigência, *FACTURA ELECTRÓNICA* e N° (`001-001-XXXXXXX`).
-- **Operação e Receptor (2 colunas):** Data/hora de emissão, Tipo de transação (*Venta de mercadería*), Moeda (*Brazilian Real*), Tipo de câmbio, Condição de venda (*Contado*) \| Documento/CPF, Nome/Razão Social, Endereço.
-- **Tabela de Itens:** `Cód`, `Descripción`, `Cant`, `P. Unit.`, `Desc.`, `Exentas`, `5%`, `10%` + linha de `SUBTOTAL` por alíquota.
-- **Totais e IVA:** `TOTAL DE LA OPERACIÓN`, `TOTAL EN BRL`, `LIQUIDACIÓN IVA` (`5%`, `10%`, `TOTAL IVA`).
-- **Rodapé:** `COMENTARIO: Pedido #<numero>` + QR Code de consulta no e-Kuatia e CDC (44 dígitos).
+| `GET /api/v1/admin/fiscal/exchange-rate` | Admin | — | `200 { rate, source, fetchedAt }` *(cotação `BRL → PYG` em cache no módulo fiscal)* | RN257 |
+| `POST /api/v1/admin/fiscal/exchange-rate/refresh` | Admin | `{}` | `200 { rate, source, fetchedAt }` *(força atualização na fonte de câmbio; fallback para última taxa válida se indisponível)* | RN257 |
+| `PUT /api/v1/admin/fiscal/exchange-rate` | Admin | `{ rate }` *(taxa manual `BRL → PYG` > 0)* | `200 { rate, source: 'manual', fetchedAt }` | RN257 |
 
 ---
 
